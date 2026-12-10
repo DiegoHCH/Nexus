@@ -39,12 +39,21 @@ import 'package:nexus/features/workspace/domain/usecases/lo_que_sube_un_curl.dar
 /// se escribe a sabiendas y se ve.
 abstract final class LoQueQuedaPermitido {
   /// Lo que se niega **siempre**, antes de mirar nada más: subir un archivo
-  /// con curl. Ni «puede editar» ni «permitir todo» lo abren. Ver
-  /// [LoQueSubeUnCurl].
+  /// con curl **hacia fuera de este Mac**. Ni «puede editar» ni «permitir
+  /// todo» lo abren.
+  ///
+  /// 🔴 **Hacia fuera, y no «con cuerpo».** Se negaba cualquier `curl -d`, y
+  /// eso incluía crear un mock en una consola de pruebas que escucha en
+  /// `localhost`: se autorizó en el chat, se anotó en memoria y siguió negado,
+  /// porque esta negación no la abre nadie. Lo que va a un servicio de este
+  /// mismo Mac no cruza la frontera que esto guarda, así que deja de negarse
+  /// aquí y sigue por las reglas de abajo como cualquier otro comando. Qué
+  /// cuenta como «de este Mac» está en [LoQueSubeUnCurl.subeHaciaFuera], y es
+  /// estrecho a propósito.
   static bool seNiegaSiempre(PeticionDePermiso peticion) =>
       peticion.herramienta == 'Bash' &&
       peticion.entrada['command'] is String &&
-      LoQueSubeUnCurl.sube(peticion.entrada['command'] as String);
+      LoQueSubeUnCurl.subeHaciaFuera(peticion.entrada['command'] as String);
 
   /// Lo que **no se pregunta** cuando la carpeta dice «puede editar».
   ///

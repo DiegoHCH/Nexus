@@ -148,7 +148,9 @@ final askClaudeProvider = Provider.family<AskClaude, String>((
           ...BlockedCommands.patterns(paired?.blockedCommands ?? const []),
           // Lo que recorta el permiso ancho de `curl`: las formas que suben un
           // archivo. Van siempre, también en solo lectura, porque ahí no
-          // estorban: negar de más no rompe nada.
+          // estorban: negar de más no rompe nada. Con alguien delante el
+          // lanzador las pasa como pregunta y no como negación, para que
+          // Nexus pueda leer a dónde va cada una. Ver `LoQueSubeSePregunta`.
           ...AllowedCommands.loQueNoSube,
           // Y lo que convierte una lectura en ejecutar o escribir:
           // `rg --pre`, `git diff --output`… Ver [AllowedCommands.loQueNoEsLeer].
@@ -161,7 +163,8 @@ final askClaudeProvider = Provider.family<AskClaude, String>((
         // no preguntaba, y ningún patrón lee `curl -sd@secreto`: los flags
         // cortos van juntos. Ahora cada `curl` pasa por el canal de permisos,
         // donde Nexus lo lee entero —ver [LoQueSubeUnCurl]—: descargar sigue
-        // sin preguntar con la carpeta en «puede editar», y subir se niega.
+        // sin preguntar con la carpeta en «puede editar», subir hacia fuera
+        // se niega, y mandar datos a un servicio de este mismo Mac pasa.
         // Sin nadie delante —la agenda, la cola, el teléfono— no hay canal, y
         // ahí `curl` no se concede: es donde más importa que no se cuele.
         comandosPermitidos: [

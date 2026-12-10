@@ -10,6 +10,7 @@ import 'package:nexus/features/assistant/data/datasources/el_final_de_la_salida.
 import 'package:nexus/features/assistant/data/datasources/el_proceso_que_espera.dart';
 import 'package:nexus/features/assistant/data/datasources/la_salida_que_se_cancela.dart';
 import 'package:nexus/features/assistant/domain/entities/peticion_de_permiso.dart';
+import 'package:nexus/features/assistant/domain/usecases/lo_que_sube_se_pregunta.dart';
 
 /// Lanza `claude -p` headless y entrega cada línea de su `stream-json` ya
 /// decodificada. No sabe nada de dominio: eso lo traduce el repositorio.
@@ -146,6 +147,15 @@ class ClaudeCliDataSource {
     // dice el binario: «permission prompts reach the host over stdio»— y sin
     // `--input-format stream-json` no hay por dónde contestarle.
     final preguntando = alPedirPermiso != null;
+    // 🔴 **Lo que sube con curl, con alguien delante, se pregunta.** Como
+    // negación el CLI lo corta sin consultar y Nexus no llega a leer a dónde
+    // va; como `ask` llega al canal y gana a cualquier permiso que ya hubiera.
+    // Ver [LoQueSubeSePregunta], donde está medido.
+    final (:negar, :preguntar) = LoQueSubeSePregunta.repartir(
+      disallowedTools,
+      hayCanal: preguntando,
+    );
+    final loQueSePregunta = LoQueSubeSePregunta.comoAjustes(preguntar);
     // **Todo lo que decide cómo se lanza**, sin el encargo ni la sesión que
     // retoma. Es también la llave para reutilizar un proceso: si el turno nuevo
     // pide exactamente esto, el que espera sirve. Ver [LosProcesosEnEspera].
@@ -162,6 +172,8 @@ class ClaudeCliDataSource {
       '--verbose',
       '--permission-mode',
       permissionMode,
+      // Aquí, lejos de los flags variádicos de abajo, y con un solo valor.
+      if (loQueSePregunta != null) ...['--settings', loQueSePregunta],
       // Las reglas del árbol y el contexto del repo, repetidos aquí a
       // propósito. Claude ya carga los CLAUDE.md por su cuenta, pero los
       // aplica todos al mismo nivel: sin esto, el protocolo de la carpeta de
@@ -190,10 +202,7 @@ class ClaudeCliDataSource {
       // cuando es de solo lectura, las herramientas MCP que actúan fuera de la
       // máquina. La denegación gana al permiso, medido, así que permitir el servidor
       // entero y negar estas es seguro.
-      if (disallowedTools.isNotEmpty) ...[
-        '--disallowedTools',
-        ...disallowedTools,
-      ],
+      if (negar.isNotEmpty) ...['--disallowedTools', ...negar],
       // Al final y de una sola vez: el flag es variádico, así que cualquier
       // argumento que fuera detrás se lo tragaría como si fuera una carpeta.
       if (extraDirectories.isNotEmpty) ...['--add-dir', ...extraDirectories],
@@ -275,7 +284,8 @@ class ClaudeCliDataSource {
       '${preguntando ? 'preguntando lo que no tenga concedido' : 'sin nadie a quien preguntar'} · '
       'modo $permissionMode · '
       '${herramientasMcp.length} servidores MCP permitidos'
-      '${disallowedTools.isEmpty ? '' : ' · ${disallowedTools.length} herramientas negadas'}'
+      '${negar.isEmpty ? '' : ' · ${negar.length} herramientas negadas'}'
+      '${preguntar.isEmpty ? '' : ' · ${preguntar.length} que se preguntan'}'
       '${model == null ? '' : ' · $model'}'
       '${effort == null ? '' : ' · esfuerzo $effort'}'
       // Y si se ahorró el arranque: es lo que hay que mirar para saber si

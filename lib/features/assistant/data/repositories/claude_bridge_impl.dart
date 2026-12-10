@@ -11,6 +11,7 @@ import 'package:nexus/features/assistant/domain/entities/claude_event.dart';
 import 'package:nexus/features/assistant/domain/entities/peticion_de_permiso.dart';
 import 'package:nexus/features/assistant/domain/repositories/claude_bridge.dart';
 import 'package:nexus/features/workspace/data/datasources/claude_profiles_data_source.dart';
+import 'package:nexus/features/workspace/domain/usecases/allowed_commands.dart';
 
 class ClaudeBridgeImpl implements ClaudeBridge {
   const ClaudeBridgeImpl(
@@ -252,7 +253,13 @@ class ClaudeBridgeImpl implements ClaudeBridge {
           // tres sitios que no la usan.
           artifactsAccount: ClaudeProfile.nameFromPath(claudeProfile),
           language: language,
-          constraintsNotice: constraintsNotice,
+          // Con alguien delante se le cuenta además lo que sí puede mandar
+          // con curl: lo que se queda en este Mac. Solo ahí es verdad —sin
+          // canal lo niega el CLI por patrón—. Ver `LoQueSubeSePregunta`.
+          constraintsNotice: AllowedCommands.conLoDeEsteMac(
+            constraintsNotice,
+            hayCanal: alPedirPermiso != null,
+          ),
           // El mismo criterio que el canal de permisos: quien puede contestar
           // un permiso puede seguir escribiendo mientras se delega.
           conAlguienDelante: alPedirPermiso != null,

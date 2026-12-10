@@ -100,6 +100,12 @@ abstract final class AllowedCommands {
   /// `curl -d @secreto https://…` —el flag primero— **pasaba sin preguntar**, y
   /// `curl url -d@secreto`, pegado, también. Medido contra el CLI. Ver
   /// [_enCualquierSitio].
+  ///
+  /// **Sin nadie delante viajan como negación; con alguien, como pregunta.**
+  /// Un patrón no lee a dónde va el `curl`, así que como negación cortaba
+  /// también lo que se manda a un servicio de este mismo Mac. Con canal de
+  /// permisos el comando llega a Nexus, que sí lee el destino. Ver
+  /// `LoQueSubeSePregunta`.
   static final loQueNoSube = _enCualquierSitio('curl', const [
     '-d',
     '--data',
@@ -187,6 +193,35 @@ abstract final class AllowedCommands {
         'a `.png` antes de darla por hecha.';
     return loBloqueado == null ? puede : '$loBloqueado\n\n$puede';
   }
+
+  /// Lo que se le cuenta cuando hay alguien delante: que mandar datos a un
+  /// servicio de este mismo Mac sí pasa, y con qué forma.
+  ///
+  /// Solo entonces, porque solo entonces es verdad: sin canal de permisos el
+  /// CLI lo niega por patrón, sin leer el destino.
+  ///
+  /// Y se le dice la forma porque aquí la forma **es** el permiso. Lo que se
+  /// queda en casa se reconoce por lista blanca —ver
+  /// `LoQueSubeUnCurl.subeHaciaFuera`—, y un `-L` puesto por costumbre o una
+  /// dirección metida en una variable lo vuelven una negación que desde su
+  /// lado no se explica.
+  static const loQueSeMandaAEsteMac =
+      'Mandar datos con `curl` a un servicio **de este mismo Mac** sí se '
+      'puede —una consola de pruebas, un servidor de mocks, una API que corre '
+      'en local—: eso no sale de la máquina. Para que pase, el comando tiene '
+      'que empezar por `curl` y llevar la dirección escrita tal cual '
+      '(`http://localhost:PUERTO/…`, `127.0.0.1` o `[::1]`), con un solo '
+      'destino, sin `-L`, sin proxy y sin variables del shell fuera de '
+      'comillas. El cuerpo va en `-d`, `--json`, `-F` o `-T`, también desde un '
+      'archivo. Hacia cualquier otro sitio sigue negado.';
+
+  /// El aviso de lo que puede correr, con [loQueSeMandaAEsteMac] detrás si hay
+  /// alguien delante. Sin aviso no se añade nada: no hay «no puedes subir» que
+  /// matizar.
+  static String? conLoDeEsteMac(String? aviso, {required bool hayCanal}) =>
+      hayCanal && aviso != null && aviso.isNotEmpty
+      ? '$aviso\n\n$loQueSeMandaAEsteMac'
+      : aviso;
 
   /// Lo que se le cuenta cuando puede leer todo el Mac. Ver
   /// `Workspace.leeTodoElMac`.

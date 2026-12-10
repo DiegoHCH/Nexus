@@ -95,6 +95,29 @@ void main() {
       expect(aviso, isNot(contains('curl -o <ruta>')));
     });
 
+    // 🔴 El aviso de arriba dice «no puedes subir», y era verdad a medias:
+    // hacia un servicio de este mismo Mac sí se puede cuando hay quien lea el
+    // destino. Si no se le cuenta, no lo intenta —o lo intenta con un `-L` de
+    // costumbre y se lo niegan sin que sepa por qué—.
+    test('con alguien delante se le cuenta lo que sí puede mandar', () {
+      final aviso = AllowedCommands.loQuePuedeCorrer(null);
+      final conAlguien = AllowedCommands.conLoDeEsteMac(aviso, hayCanal: true)!;
+      expect(conAlguien, startsWith(aviso!));
+      expect(conAlguien, contains('localhost'));
+      expect(conAlguien, contains('-L'));
+    });
+
+    test(
+      'sin nadie no: ahí el CLI lo niega por patrón, también a localhost',
+      () {
+        final aviso = AllowedCommands.loQuePuedeCorrer(null);
+        expect(AllowedCommands.conLoDeEsteMac(aviso, hayCanal: false), aviso);
+        expect(aviso, isNot(contains('localhost')));
+        // Y sin aviso no hay nada que matizar.
+        expect(AllowedCommands.conLoDeEsteMac(null, hayCanal: true), isNull);
+      },
+    );
+
     test('sin pisar lo que ya se decía de los bloqueados', () {
       final aviso = AllowedCommands.loQuePuedeCorrer(
         'No puedes correr X aquí.',

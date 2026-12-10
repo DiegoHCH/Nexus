@@ -681,11 +681,15 @@ class AssistantController extends Notifier<AssistantHudState> {
     // respuesta. Ver [LaPreguntaDeClaude].
     if (LaPreguntaDeClaude.es(peticion)) return _preguntar(peticion);
 
-    // 🔴 **Subir un archivo no se concede nunca**, ni con «puede editar» ni con
-    // «permitir todo»: es la frontera de salida. Se lee el comando entero, no
-    // un patrón — ver [LoQueSubeUnCurl].
+    // 🔴 **Subir un archivo hacia fuera no se concede nunca**, ni con «puede
+    // editar» ni con «permitir todo»: es la frontera de salida. Se lee el
+    // comando entero, no un patrón, y lo que va a un servicio de este mismo
+    // Mac no la cruza: eso sigue por las reglas de abajo. Ver
+    // [LoQueSubeUnCurl].
     if (LoQueQuedaPermitido.seNiegaSiempre(peticion)) {
-      debugPrint('permiso · se niega: el comando sube un archivo con curl');
+      debugPrint(
+        'permiso · se niega: el comando sube un archivo con curl hacia fuera',
+      );
       return Future.value(
         PermisoDenegado(ref.read(stringsProvider).permisoNoSeSube),
       );

@@ -139,7 +139,8 @@ mixin NucleoStrings {
   String get copiar;
   String get copiado;
 
-  /// Por qué se niega subir un archivo con curl. Va a Claude.
+  /// Por qué se niega subir un archivo con curl hacia fuera, y qué forma sí
+  /// pasa hacia un servicio de este mismo Mac. Va a Claude.
   String get permisoNoSeSube;
   String saludoDeLaPuerta(FranjaDelDia franja, String? nombre);
   String get laPuertaNoEntendio;
@@ -626,8 +627,12 @@ mixin NucleoStringsEs implements NucleoStrings {
   String get copiado => 'Copiado';
   @override
   String get permisoNoSeSube =>
-      'Aquí no se sube ningún archivo con curl: -d, -T, -F, --json o -K están '
-      'negados, también juntos (-sd@…). Descargar sí se puede.';
+      'Con curl no se manda nada hacia fuera de este Mac: -d, -T, -F, --json o '
+      '-K están negados, también juntos (-sd@…). Descargar sí se puede. Y '
+      'mandar datos a un servicio de este mismo Mac también, si el comando '
+      'empieza por curl y la dirección va escrita tal cual '
+      '(http://localhost:PUERTO/…, 127.0.0.1 o [::1]), con un solo destino, '
+      'sin -L, sin proxy y sin variables del shell fuera de comillas.';
   @override
   String saludoDeLaPuerta(FranjaDelDia franja, String? nombre) {
     final hora = switch (franja) {
@@ -1289,8 +1294,12 @@ mixin NucleoStringsEn implements NucleoStrings {
   String get copiado => 'Copied';
   @override
   String get permisoNoSeSube =>
-      'No file is uploaded with curl here: -d, -T, -F, --json and -K are '
-      'denied, also grouped (-sd@…). Downloading is allowed.';
+      'Nothing is sent out of this Mac with curl: -d, -T, -F, --json and -K '
+      'are denied, also grouped (-sd@…). Downloading is allowed. Sending data '
+      'to a service on this same Mac is allowed too, when the command starts '
+      'with curl and the address is written literally '
+      '(http://localhost:PORT/…, 127.0.0.1 or [::1]), with a single '
+      'destination, no -L, no proxy and no unquoted shell variables.';
   @override
   String saludoDeLaPuerta(FranjaDelDia franja, String? nombre) {
     final hora = switch (franja) {
